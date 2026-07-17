@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:jaxrs="http://cxf.apache.org/jaxrs"
+       xsi:schemaLocation="
+         http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+         http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd
+         http://cxf.apache.org/jaxrs http://cxf.apache.org/schemas/jaxrs.xsd">
+
+  <context:property-placeholder location="file:/etc/demo/demo-portlet.properties" ignore-resource-not-found="true"/>
+
+  <jaxrs:client id="assetRestClient"
+                address="${demo.ws.base-url:http://localhost:8080/demo-ws}/api/rest"
+                serviceClass="com.example.demo.api.AssetRestClient">
+    <jaxrs:providers>
+      <bean class="com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider"/>
+    </jaxrs:providers>
+  </jaxrs:client>
+
+  <bean id="assetQueryBean" class="com.example.demo.portlet.web.AssetQueryBean" scope="request">
+    <property name="assetRestClient" ref="assetRestClient"/>
+  </bean>
+</beans>

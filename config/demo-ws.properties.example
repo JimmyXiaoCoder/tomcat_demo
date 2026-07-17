@@ -1,0 +1,3 @@
+demo.asset.prefix=AST-
+demo.layout.prefix=LAYOUT-
+demo.downstream.layout-service-url=http://localhost:8080/demo-ws/api/soap/downstream/LayoutService

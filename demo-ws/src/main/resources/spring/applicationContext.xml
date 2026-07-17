@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:jaxws="http://cxf.apache.org/jaxws"
+       xsi:schemaLocation="
+         http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+         http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd
+         http://cxf.apache.org/jaxws http://cxf.apache.org/schemas/jaxws.xsd">
+
+  <context:property-placeholder location="file:/etc/demo/demo-ws.properties" ignore-resource-not-found="true"/>
+
+  <bean id="assetRestResource" class="com.example.demo.ws.rest.AssetRestResource">
+    <property name="assetPrefix" value="${demo.asset.prefix:AST-}"/>
+  </bean>
+
+  <bean id="downstreamLayoutServiceEndpoint" class="com.example.demo.ws.soap.DownstreamLayoutServiceEndpoint">
+    <property name="layoutPrefix" value="${demo.layout.prefix:LAYOUT-}"/>
+  </bean>
+
+  <jaxws:client id="layoutServiceClient"
+                serviceClass="com.example.demo.api.LayoutServiceClient"
+                address="${demo.downstream.layout-service-url:http://localhost:8080/demo-ws/api/soap/downstream/LayoutService}"/>
+
+  <bean id="layoutServiceEndpoint" class="com.example.demo.ws.soap.LayoutServiceEndpoint">
+    <property name="layoutServiceClient" ref="layoutServiceClient"/>
+  </bean>
+</beans>
