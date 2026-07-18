@@ -10,7 +10,46 @@
 
   <context:property-placeholder location="file:/etc/demo/demo-ws.properties" ignore-resource-not-found="true"/>
 
+  <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+    <property name="driverClassName" value="org.h2.Driver"/>
+    <property name="url" value="jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1;MODE=LEGACY"/>
+    <property name="username" value="sa"/>
+    <property name="password" value=""/>
+  </bean>
+
+  <bean id="sessionFactory" class="org.springframework.orm.hibernate5.LocalSessionFactoryBean">
+    <property name="dataSource" ref="dataSource"/>
+    <property name="packagesToScan">
+      <list>
+        <value>com.example.demo.ws.entity</value>
+      </list>
+    </property>
+    <property name="hibernateProperties">
+      <props>
+        <prop key="hibernate.dialect">org.hibernate.dialect.H2Dialect</prop>
+        <prop key="hibernate.hbm2ddl.auto">create-drop</prop>
+        <prop key="hibernate.show_sql">true</prop>
+        <prop key="hibernate.format_sql">true</prop>
+        <prop key="hibernate.current_session_context_class">org.springframework.orm.hibernate5.SpringSessionContext</prop>
+      </props>
+    </property>
+  </bean>
+
+  <bean id="transactionManager" class="org.springframework.orm.hibernate5.HibernateTransactionManager">
+    <property name="sessionFactory" ref="sessionFactory"/>
+  </bean>
+
+  <bean id="transactionTemplate" class="org.springframework.transaction.support.TransactionTemplate">
+    <constructor-arg ref="transactionManager"/>
+  </bean>
+
   <bean id="assetRestResource" class="com.example.demo.ws.rest.AssetRestResource">
+    <property name="assetService" ref="assetService"/>
+  </bean>
+
+  <bean id="assetService" class="com.example.demo.ws.service.AssetService" init-method="initialize">
+    <property name="sessionFactory" ref="sessionFactory"/>
+    <property name="transactionTemplate" ref="transactionTemplate"/>
     <property name="assetPrefix" value="${demo.asset.prefix:AST-}"/>
   </bean>
 
